@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // The project's name on Cloudflare, and its first address: <name>.<account>.workers.dev
+  "name": "my-website",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // The Worker sees every page. Files that never change skip it, and cost nothing.
+    "run_worker_first": ["/*", "!/_astro/*", "!/favicon.svg", "!/share.png"],
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true }
+}

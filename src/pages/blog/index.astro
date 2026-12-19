@@ -1,0 +1,18 @@
+---
+import LinkList from '../../components/LinkList.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
+import { words } from '../../site.config';
+
+const posts = await getPosts();
+---
+
+<Base title="Blog" description="Here goes what you write about, and for whom.">
+  <PageIntro title="Here goes what you write about">
+    <p><a href="/rss.xml">{words.rss}</a></p>
+  </PageIntro>
+  <section class="wrap page-body">
+    <LinkList items={posts.map(({ id, data }) => ({ href: `/blog/${id}`, title: data.title, text: data.description, date: data.date }))} />
+  </section>
+</Base>

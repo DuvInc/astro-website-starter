@@ -1,0 +1,18 @@
+---
+import CallToAction from '../components/CallToAction.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Split from '../components/Split.astro';
+import Base from '../layouts/Base.astro';
+import tall from '../assets/placeholder-tall.png';
+---
+
+<Base title="About" description="Here goes who you are, where you work and why people trust you.">
+  <PageIntro title="Here goes who you are" text="Here goes the short version: your name, your trade, your place, since when." />
+
+  <Split title="Here goes your story" image={tall} alt="Here goes a description of your portrait" flip>
+    <p>Here goes how you started, and what you learned that you now do for others.</p>
+    <p>Write it as you would say it. Short sentences, real dates, real places.</p>
+  </Split>
+
+  <CallToAction title="Here goes an invitation to talk" />
+</Base>

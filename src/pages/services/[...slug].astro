@@ -1,0 +1,24 @@
+---
+import { render } from 'astro:content';
+
+import CallToAction from '../../components/CallToAction.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Base from '../../layouts/Base.astro';
+import { getServices } from '../../lib/content';
+
+export async function getStaticPaths() {
+  return (await getServices()).map(service => ({ params: { slug: service.id }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const { title, description } = service.data;
+const { Content } = await render(service);
+---
+
+<Base title={title} description={description} parents={[{ label: 'Services', href: '/services' }]}>
+  <PageIntro title={title} text={description} />
+  <div class="wrap page-body">
+    <div class="prose"><Content /></div>
+  </div>
+  <CallToAction title="Here goes the next step for this service" />
+</Base>

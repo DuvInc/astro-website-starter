@@ -1,0 +1,30 @@
+---
+import type { Crumb } from '../lib/jsonld';
+import { words } from '../site.config';
+
+const { trail } = Astro.props as { trail: Crumb[] };
+---
+
+{/* The twin already names its page: the trail would be noise there. */}
+<nav class="wrap" aria-label={words.breadcrumb} data-markdown="skip">
+  <ol class="plain">
+    {
+      trail.map(({ label, href }, index) =>
+        index === trail.length - 1 ? (
+          <li aria-current="page">{label}</li>
+        ) : (
+          <li><a href={href}>{label}</a></li>
+        ),
+      )
+    }
+  </ol>
+</nav>
+
+<style>
+  nav { padding-top: 1.5rem; }
+  ol { display: flex; color: var(--muted); font-size: 1rem; }
+  li { flex: none; }
+  li[aria-current] { flex: initial; }
+  li + li::before { content: '/' / ''; margin-inline: 0.6rem; color: var(--line); }
+  li[aria-current] { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+</style>

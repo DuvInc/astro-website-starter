@@ -1,0 +1,24 @@
+---
+/** Two to four short reasons, side by side, with a thin line between them. */
+interface Props {
+  title: string;
+  items: { title: string; text: string }[];
+}
+const { title, items } = Astro.props;
+---
+
+<section class="section">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <ul class="plain">
+      {items.map(item => <li><h3>{item.title}</h3><p class="muted">{item.text}</p></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul { display: grid; gap: 1.75rem; margin-top: var(--heading-gap); }
+  li { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+  h3 { margin-bottom: 0.35rem; }
+  @media (min-width: 60rem) { ul { grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2.5rem; } }
+</style>

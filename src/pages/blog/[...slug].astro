@@ -1,0 +1,48 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+
+import PageIntro from '../../components/PageIntro.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/content';
+import { site, words } from '../../site.config';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map(post => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, description, date, updated, author, cover, coverAlt } = post.data;
+const { Content } = await render(post);
+
+const share = cover && (await getImage({ src: cover, width: 1200, height: 630, fit: 'cover', format: 'jpg' }));
+const day = new Intl.DateTimeFormat(site.language, { dateStyle: 'long', timeZone: 'UTC' });
+const iso = (value: Date) => value.toISOString().slice(0, 10);
+---
+
+<Base
+  title={title}
+  description={description}
+  parents={[{ label: 'Blog', href: '/blog' }]}
+  image={share?.src}
+  imageAlt={coverAlt}
+  article={{ date, updated, author }}
+>
+  <article>
+    <PageIntro title={title} text={description}>
+      <p class="muted">
+        {author && `${author}, `}<time datetime={iso(date)}>{day.format(date)}</time>{
+          updated && <>, {words.updated} <time datetime={iso(updated)}>{day.format(updated)}</time></>
+        }
+      </p>
+    </PageIntro>
+    <div class="wrap page-body">
+      {cover && <Image src={cover} alt={coverAlt!} layout="constrained" width={1120} loading="eager" class="cover" />}
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .cover { width: 100%; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); border-radius: 14px; aspect-ratio: 16 / 9; object-fit: cover; }
+</style>

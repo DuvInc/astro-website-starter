@@ -1,0 +1,33 @@
+---
+/** A picture beside a text. `flip` puts the picture on the right. The text goes in the slot. */
+import { Image } from 'astro:assets';
+
+interface Props {
+  title: string;
+  image: ImageMetadata;
+  alt: string;
+  flip?: boolean;
+}
+const { title, image, alt, flip = false } = Astro.props;
+---
+
+<section class="section">
+  <div class:list={['wrap', 'split', { flip }]}>
+    <Image src={image} alt={alt} layout="constrained" width={760} sizes="(min-width: 54rem) 34rem, 92vw" class="picture" />
+    <div class="text">
+      <h2>{title}</h2>
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .split { display: grid; align-items: center; gap: 2rem clamp(2rem, 6vw, 5rem); }
+  .picture { width: 100%; border-radius: 14px; aspect-ratio: 4 / 5; object-fit: cover; }
+  .text { display: grid; gap: 1.1rem; justify-items: start; max-width: var(--measure); }
+  @media (min-width: 54rem) {
+    .split { grid-template-columns: 1fr 1fr; }
+    .flip .picture { order: 1; }
+  }
+  @media (max-width: 53.99rem) { .picture { aspect-ratio: 4 / 3; } }
+</style>

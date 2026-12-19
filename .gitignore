@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.atelier201/
+.DS_Store
+.vscode/
+.idea/
+.claude/
+.env
+.env.*
+!.env.example

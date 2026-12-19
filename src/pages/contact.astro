@@ -1,0 +1,15 @@
+---
+import PageIntro from '../components/PageIntro.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+---
+
+<Base title="Contact" description="Here goes how to reach you, and how fast you answer.">
+  <PageIntro title="Here goes how to reach you" text="Here goes what to write in the first message, and when you answer.">
+    <p><a class="email" href={`mailto:${site.email}`}>{site.email}</a></p>
+  </PageIntro>
+</Base>
+
+<style>
+  .email { font-size: clamp(1.25rem, 1rem + 1.6vw, 2rem); font-weight: 500; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+</style>

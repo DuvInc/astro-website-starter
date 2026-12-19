@@ -1,0 +1,41 @@
+---
+/** A real sentence from a real customer, or no section at all. With no photo, their initials take its place. */
+import { Image } from 'astro:assets';
+
+interface Props {
+  name: string;
+  role?: string;
+  photo?: ImageMetadata;
+}
+const { name, role, photo } = Astro.props;
+const words = name.trim().split(/\s+/);
+const initials = [words[0], words.length > 1 ? words.at(-1)! : ''].map(word => [...word][0] ?? '').join('').toUpperCase();
+---
+
+<section class="section">
+  <figure class="wrap quote">
+    <svg class="mark" viewBox="0 0 46 34" aria-hidden="true">
+      {[0, 26.4].map(x => <path transform={`translate(${x})`} d="M17.2 0C6.6 3.5 0 12.4 0 23.2 0 29.8 4 34 9.6 34c5.2 0 9.2-3.9 9.2-9 0-5-3.5-8.6-8.2-8.9.8-5.1 4-8.9 9-11.2z" />)}
+    </svg>
+    <blockquote><p><slot /></p></blockquote>
+    <figcaption>
+      {photo ? <Image src={photo} alt="" width={48} height={48} densities={[1, 2]} class="face" /> : <span class="face" data-initials={initials} aria-hidden="true" />}
+      <span>{name}{role && <><br /><span class="muted">{role}</span></>}</span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .quote { display: grid; gap: 1.75rem clamp(2rem, 4vw, 3.5rem); }
+  .mark { width: 3.5rem; fill: var(--ink); }
+  p { max-width: 24ch; font-size: clamp(1.625rem, 1.2rem + 2vw, 2.75rem); font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; }
+  figcaption { display: flex; align-items: center; gap: 0.875rem; font-weight: 500; line-height: 1.4; }
+  .muted { font-weight: 400; }
+  .face { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: var(--wash); object-fit: cover; }
+  .face::before { content: attr(data-initials); font-size: 0.9375rem; font-weight: 600; }
+  @media (min-width: 48rem) {
+    .quote { grid-template-columns: auto minmax(0, 1fr); }
+    .mark { width: clamp(4.5rem, 8vw, 7rem); margin-top: 0.5rem; }
+    figcaption { grid-column: 2; }
+  }
+</style>

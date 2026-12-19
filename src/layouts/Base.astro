@@ -1,0 +1,92 @@
+---
+import '../styles/global.css';
+
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { graphFor, serialize, type Article, type Crumb } from '../lib/jsonld';
+import { markdownPathFor } from '../lib/negotiation';
+import { site, words } from '../site.config';
+
+interface Props {
+  /** The page's own title. The site's name is added after it, except on the home page. */
+  title: string;
+  /** What a search result says under the title: one or two sentences, for this page only. */
+  description: string;
+  /** The share image, 1200 by 630. Default: `public/share.png`. */
+  image?: string;
+  imageAlt?: string;
+  /** The pages above this one, home left out: `[{ label: 'Blog', href: '/blog' }]`. */
+  parents?: Crumb[];
+  /** The name of this page in the breadcrumb, when the title is too long. */
+  label?: string;
+  article?: Article;
+  /** Keep the page out of search engines and of the sitemap. */
+  noindex?: boolean;
+}
+
+const { title, description, image, imageAlt, parents = [], label, article, noindex = false } = Astro.props;
+
+const origin = Astro.site!;
+/* The built file is `/about.html`; its address is `/about`. */
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
+const url = new URL(path, origin).href;
+const home = path === '/';
+const missing = path === '/404';
+
+const fullTitle = home ? title : `${title} | ${site.name}`;
+const shareImage = new URL(image ?? '/share.png', origin).href;
+const trail: Crumb[] = home || missing ? [] : [{ label: words.home, href: '/' }, ...parents, { label: label ?? title, href: path }];
+const graph = missing
+  ? undefined
+  : graphFor({ origin, url, title, description, image: shareImage, trail, article });
+---
+
+<!doctype html>
+<html lang={site.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex || missing ? 'noindex' : 'max-image-preview:large'} />
+    {
+      !missing && (
+        <>
+          <link rel="canonical" href={url} />
+          <link rel="alternate" type="text/markdown" href={new URL(markdownPathFor(path), origin).href} />
+        </>
+      )
+    }
+    <link rel="alternate" type="application/rss+xml" title={site.name} href={new URL('/rss.xml', origin).href} />
+
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:alt" content={imageAlt ?? title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article && <meta property="article:published_time" content={article.date.toISOString()} />}
+    {article?.updated && <meta property="article:modified_time" content={article.updated.toISOString()} />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    {graph && <script is:inline type="application/ld+json" set:html={serialize(graph)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{words.skip}</a>
+    <Header path={path} />
+    <main id="main">
+      {/* The header already shows where a first-level page is. Structured data has the trail everywhere. */}
+      {parents.length > 0 && <Breadcrumbs trail={trail} />}
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

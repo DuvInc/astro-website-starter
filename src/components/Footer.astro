@@ -1,0 +1,20 @@
+---
+import { nav, site, words } from '../site.config';
+
+const links = [...nav, { href: '/contact', label: words.contact }, { href: '/legal', label: words.legal }];
+---
+
+<footer>
+  <div class="wrap foot">
+    <p>&copy; {new Date().getFullYear()} {site.name}</p>
+    <nav aria-label={words.footerMenu}>{links.map(({ href, label }) => <a href={href}>{label}</a>)}</nav>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 1rem; }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; padding-block: 2rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  nav a { text-decoration: none; }
+  nav a:hover { color: var(--ink); text-decoration: underline; }
+</style>

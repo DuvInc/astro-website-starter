@@ -1,0 +1,17 @@
+---
+import CallToAction from '../../components/CallToAction.astro';
+import LinkList from '../../components/LinkList.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import Base from '../../layouts/Base.astro';
+import { getServices } from '../../lib/content';
+
+const services = await getServices();
+---
+
+<Base title="Services" description="Here goes the list of what you sell, in one sentence.">
+  <PageIntro title="Here goes what you sell" text="Here goes how to choose between them." />
+  <section class="wrap page-body">
+    <LinkList items={services.map(({ id, data }) => ({ href: `/services/${id}`, title: data.title, text: data.description }))} />
+  </section>
+  <CallToAction title="Here goes help for those who hesitate" />
+</Base>

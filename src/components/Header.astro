@@ -1,0 +1,41 @@
+---
+import { action, nav, site, words } from '../site.config';
+
+const { path } = Astro.props as { path: string };
+const current = (href: string) => (path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined);
+---
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>{site.name}</a>
+    <nav aria-label={words.mainMenu}>
+      {nav.map(({ href, label }) => <a href={href} aria-current={current(href)}>{label}</a>)}
+    </nav>
+    <a class="button cta" href={action.href}>{action.label}</a>
+  </div>
+</header>
+
+<style>
+  header { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--line); background: var(--paper); }
+  /* The line appears once the page moves under the header. An older browser always shows it. */
+  @supports (animation-timeline: scroll()) {
+    /* Written in full: the build would merge the short form into one that browsers refuse. */
+    header { border-color: transparent; animation-name: line; animation-fill-mode: both; animation-timeline: scroll(); animation-range: 0 1rem; }
+  }
+  @keyframes line { to { border-color: var(--line); } }
+  .bar { display: flex; align-items: center; gap: 0.5rem 2rem; padding-block: 0.875rem; }
+  .brand { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.02em; text-decoration: none; }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { padding-block: 0.5rem; color: var(--muted); font-size: 1rem; text-decoration: none; }
+  nav a:hover, nav a[aria-current] { color: var(--ink); }
+  nav a[aria-current] { text-decoration: underline; text-underline-offset: 0.4em; }
+  .cta { margin-left: auto; padding: 0.5rem 0.95rem; }
+
+  /* A phone gets a second row: every link stays visible, with no menu to open.
+     The first row scrolls away, the links stay. */
+  @media (max-width: 42rem) {
+    header { top: -3.75rem; }
+    .bar { display: grid; grid-template: 3.75rem auto / 1fr auto; padding-block: 0; }
+    nav { grid-area: 2 / 1 / auto / -1; flex-wrap: wrap; column-gap: 1.5rem; padding-bottom: 0.25rem; }
+  }
+</style>

@@ -1,0 +1,15 @@
+---
+/** The top of every page but the home: its one `h1`, and a sentence. */
+const { title, text } = Astro.props as { title: string; text?: string };
+---
+
+<div class="wrap intro">
+  <h1>{title}</h1>
+  {text && <p class="lead">{text}</p>}
+  <slot />
+</div>
+
+<style>
+  .intro { display: grid; gap: 1.25rem; padding-block: clamp(2rem, 1.5rem + 2vw, 3.5rem) clamp(2.5rem, 2rem + 2vw, 4rem); }
+  h1 { max-width: 18ch; }
+</style>

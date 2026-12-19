@@ -1,0 +1,32 @@
+---
+import { action } from '../site.config';
+
+const { title, text } = Astro.props as { title: string; text?: string };
+---
+
+<section class="section">
+  <div class="wrap">
+    <div class="box">
+      <h2>{title}</h2>
+      {text && <p>{text}</p>}
+      <a class="button" href={action.href}>{action.label}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .box {
+    display: grid;
+    justify-items: start;
+    gap: 1.1rem;
+    padding: clamp(2rem, 1.25rem + 4vw, 4.5rem);
+    border-radius: 14px;
+    background: var(--ink);
+    color: var(--paper);
+  }
+  h2 { max-width: 20ch; }
+  p { max-width: 36rem; }
+  .button { margin-top: 0.5rem; border-color: var(--paper); background: var(--paper); color: var(--ink); }
+  .button:hover { background: color-mix(in srgb, var(--paper) 88%, var(--ink)); }
+  .button:focus-visible { outline-color: var(--paper); }
+</style>

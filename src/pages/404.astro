@@ -1,0 +1,11 @@
+---
+import PageIntro from '../components/PageIntro.astro';
+import Base from '../layouts/Base.astro';
+import { words } from '../site.config';
+---
+
+<Base title={words.missingTitle} description={words.missingText}>
+  <PageIntro title={words.missingTitle} text={words.missingText}>
+    <p><a class="button" href="/">{words.missingLink}</a></p>
+  </PageIntro>
+</Base>

@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+
+import { action } from '../site.config';
+
+interface Props {
+  title: string;
+  text: string;
+  /** A second, quieter link. */
+  link?: { href: string; label: string };
+  image?: ImageMetadata;
+  alt?: string;
+}
+const { title, text, link, image, alt = '' } = Astro.props;
+---
+
+<section class="wrap hero">
+  <h1>{title}</h1>
+  <p class="lead">{text}</p>
+  <p class="actions">
+    <a class="button" href={action.href}>{action.label}</a>
+    {link && <a class="button outline" href={link.href}>{link.label}</a>}
+  </p>
+  {image && <Image src={image} alt={alt} layout="full-width" loading="eager" fetchpriority="high" class="picture" />}
+</section>
+
+<style>
+  .hero { display: grid; gap: 1.5rem; padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) 0; }
+  h1 { max-width: 17ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .picture { width: 100%; margin-top: clamp(1.5rem, 1rem + 3vw, 3.5rem); border-radius: 14px; aspect-ratio: 16 / 9; object-fit: cover; }
+  @media (max-width: 42rem) { .picture { aspect-ratio: 4 / 3; } }
+</style>

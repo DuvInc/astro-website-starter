@@ -1,0 +1,63 @@
+---
+import CallToAction from '../components/CallToAction.astro';
+import Faq from '../components/Faq.astro';
+import Features from '../components/Features.astro';
+import Hero from '../components/Hero.astro';
+import Quote from '../components/Quote.astro';
+import Split from '../components/Split.astro';
+import Steps from '../components/Steps.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import tall from '../assets/placeholder-tall.png';
+import wide from '../assets/placeholder-wide.png';
+---
+
+<Base title={`${site.name}: here goes what you do, in a few words`} description={site.description}>
+  <Hero
+    title="Here goes a good H1: what you do, and for whom"
+    text="Here goes the sentence that makes them stay. Say what they get, not how you work."
+    link={{ href: '/services', label: 'See the services' }}
+    image={wide}
+    alt="Here goes a description of your main photo"
+  />
+
+  <Features
+    title="Here goes why people choose you"
+    items={[
+      { title: 'Here goes the first reason', text: 'One fact a visitor can check: a number, a delay, a guarantee.' },
+      { title: 'Here goes the second reason', text: 'Something a competitor could not write word for word.' },
+      { title: 'Here goes the third reason', text: 'The worry your customers have before they call, and your answer.' },
+    ]}
+  />
+
+  <Split title="Here goes what you are proud of" image={tall} alt="Here goes a description of this photo">
+    <p>Here goes a short story: a project, a customer, a before and after. Two or three sentences are enough.</p>
+    <p>Use a photo of your real work. A stock photo says nothing about you.</p>
+    <a href="/about">More about us</a>
+  </Split>
+
+  <Steps
+    title="Here goes how it works"
+    items={[
+      { title: 'Here goes step one', text: 'What the visitor does first, and how long it takes.' },
+      { title: 'Here goes step two', text: 'What you do next, and what they receive.' },
+      { title: 'Here goes step three', text: 'What they have in hand at the end.' },
+    ]}
+  />
+
+  <Quote name="Here goes their name" role="what they do">
+    Here goes one sentence a real customer said about you.
+  </Quote>
+
+  <Faq
+    title="Here go the questions people ask"
+    items={[
+      { question: 'Here goes the question about price', answer: 'Answer it. A range is better than silence.' },
+      { question: 'Here goes the question about time', answer: 'When can you start, and when is it done?' },
+      { question: 'Here goes the question about you', answer: 'Where you work, with whom, since when.' },
+      { question: 'Here goes the question about risk', answer: 'What happens if they change their mind?' },
+    ]}
+  />
+
+  <CallToAction title="Here goes the last push" text="Here goes what happens after they click, and when they hear back." />
+</Base>
