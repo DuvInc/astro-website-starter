@@ -191,6 +191,9 @@ export function llms(pages: Page[], origin: string): string {
   ].join('\n');
 }
 
+/** Marks the dev server's own requests, so they reach Astro and not this step again. */
+const DEV_PASS = 'x-markdown-twins-dev';
+
 export default function machineFiles(): AstroIntegration {
   let origin: string = identity.url;
   return {
@@ -201,21 +204,28 @@ export default function machineFiles(): AstroIntegration {
       },
       'astro:server:setup': ({ server, logger }) => {
         server.middlewares.use(async (req, res, next) => {
-          const url = new URL(req.url ?? '/', 'http://dev');
-          const pathname = decodeURIComponent(url.pathname);
-          if (req.method !== 'GET' || !pathname.endsWith('.md')) return next();
+          const pathname = new URL(req.url ?? '/', 'http://dev').pathname;
+          const read = req.method === 'GET' || req.method === 'HEAD';
+          if (!read || !pathname.endsWith('.md') || req.headers[DEV_PASS]) return next();
           try {
-            /* The dev server renders the page; the twin is read from it exactly as from a built file. */
-            const address = server.resolvedUrls?.local[0] ?? `http://${req.headers.host}/`;
-            const response = await fetch(new URL(encodeURI(pagePathFor(pathname)), address));
-            const page = response.ok ? readPage(await response.text(), origin) : undefined;
-            if (!page) return next();
-            res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-            res.end(page.markdown);
+            const base = server.resolvedUrls?.local[0] ?? server.resolvedUrls?.network[0];
+            if (!base) return next();
+            /* The dev server renders the page; the twin is read from it exactly as from a built file.
+               No redirect followed: a page that moved has no twin at this address. */
+            const response = await fetch(new URL(pagePathFor(pathname), base), {
+              headers: { [DEV_PASS]: '1' },
+              redirect: 'manual',
+            });
+            const page = response.status === 200 ? readPage(await response.text(), origin) : undefined;
+            /* Only the page's own twin: its canonical must lead back to this address. */
+            if (page && markdownPathFor(page.path) === decodeURIComponent(pathname)) {
+              res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+              return res.end(req.method === 'HEAD' ? undefined : page.markdown);
+            }
           } catch (error) {
             logger.warn(`No Markdown twin for ${pathname}: ${(error as Error).message}`);
-            next();
           }
+          next();
         });
       },
       'astro:build:done': async ({ dir, logger }) => {
