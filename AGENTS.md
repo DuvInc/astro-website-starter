@@ -61,8 +61,12 @@ follow [skills/build-my-site](./skills/build-my-site/SKILL.md).
 - **Add a service or a post**: copy a file in `src/content/`. Its name is its
   address. A post with `draft: true` shows in `npm run dev` only.
 - **Change the font**: install `@fontsource-variable/<font>`, then change the
-  import in `global.css`, the `--font` token, and the preload in
-  `src/layouts/Base.astro`.
+  import in `global.css`, the `--font` token, the preload in
+  `src/layouts/Base.astro`, and the fallback face in `global.css` (its name and
+  its four numbers, measured as its comment says). A second font, for headings,
+  gets the same three: a preload if the first screen shows it, a fallback face,
+  and its name in the stack. Without them, the text draws in another font and
+  jumps when the file arrives, on every first visit.
 - **Write the site in another language**: `language` and `words` in
   `src/site.config.ts`, then the pages. One language per site.
 - **Force light mode**: `color-scheme: light` in `global.css`, and delete the
