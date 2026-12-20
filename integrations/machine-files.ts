@@ -3,7 +3,9 @@
  * `llms.txt` and `llms-full.txt`.
  *
  * All of them are written from the built HTML, once the build is done. So a new
- * page needs nothing here: create it, build, and it is in all four.
+ * page needs nothing here: create it, build, and it is in all four. During
+ * `npm run dev`, `/about.md` is made on request from the page `/about`, with the
+ * same code, so a twin can be checked before any build.
  *
  * A twin is the page's `<main>` as Markdown. Left out: scripts, forms, icons,
  * decorative images (empty `alt`), anything hidden, and anything you mark with
@@ -25,7 +27,7 @@ import { toString } from 'hast-util-to-string';
 import { gfmToMarkdown } from 'mdast-util-gfm';
 import { toMarkdown } from 'mdast-util-to-markdown';
 
-import { markdownPathFor } from '../src/lib/negotiation';
+import { markdownPathFor, pagePathFor } from '../src/lib/negotiation';
 import { site as identity } from '../src/site.config';
 
 const DROP = new Set([
@@ -196,6 +198,25 @@ export default function machineFiles(): AstroIntegration {
     hooks: {
       'astro:config:done': ({ config }) => {
         origin = config.site ?? origin;
+      },
+      'astro:server:setup': ({ server, logger }) => {
+        server.middlewares.use(async (req, res, next) => {
+          const url = new URL(req.url ?? '/', 'http://dev');
+          const pathname = decodeURIComponent(url.pathname);
+          if (req.method !== 'GET' || !pathname.endsWith('.md')) return next();
+          try {
+            /* The dev server renders the page; the twin is read from it exactly as from a built file. */
+            const address = server.resolvedUrls?.local[0] ?? `http://${req.headers.host}/`;
+            const response = await fetch(new URL(encodeURI(pagePathFor(pathname)), address));
+            const page = response.ok ? readPage(await response.text(), origin) : undefined;
+            if (!page) return next();
+            res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+            res.end(page.markdown);
+          } catch (error) {
+            logger.warn(`No Markdown twin for ${pathname}: ${(error as Error).message}`);
+            next();
+          }
+        });
       },
       'astro:build:done': async ({ dir, logger }) => {
         const root = fileURLToPath(dir);

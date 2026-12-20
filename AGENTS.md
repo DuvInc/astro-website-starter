@@ -27,7 +27,7 @@ follow [skills/build-my-site](./skills/build-my-site/SKILL.md).
 | `src/content/services/`, `src/content/blog/` | One Markdown file per service, per post |
 | `src/assets/` | Pictures. Astro resizes and compresses them |
 | `public/` | Files served as they are: `favicon.svg`, `share.png` |
-| `integrations/machine-files.ts` | Writes the Markdown twins, the sitemap and `llms.txt` after the build |
+| `integrations/machine-files.ts` | Writes the Markdown twins, the sitemap and `llms.txt` after the build. In `npm run dev`, `/about.md` is made on request; `sitemap.xml` and `llms.txt` exist only after a build |
 | `worker/index.ts` | Optional, Cloudflare only: headers and redirects |
 
 ## Rules
