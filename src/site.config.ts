@@ -45,10 +45,12 @@ export const words = {
 };
 
 /**
- * Pages you renamed or removed, so old links keep working. Needs the Worker.
+ * Pages you renamed or removed, so old links keep working.
  *
- *   moved: { '/old-page': '/new-page' }   permanent redirect
- *   gone:  ['/removed-page']              "this page is gone for good"
+ *   moved: { '/old-page': '/new-page' }   permanent redirect, also written to `dist/_redirects`
+ *                                         for a host that runs no Worker (Atelier201, Netlify)
+ *   gone:  ['/removed-page']              "this page is gone for good"; without the Worker, the
+ *                                         address answers with the 404 page instead
  */
 export const moved: Record<string, string> = {};
 export const gone: string[] = [];

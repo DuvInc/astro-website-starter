@@ -27,8 +27,9 @@ import { toString } from 'hast-util-to-string';
 import { gfmToMarkdown } from 'mdast-util-gfm';
 import { toMarkdown } from 'mdast-util-to-markdown';
 
+import { redirectsFile } from '../src/lib/lifecycle';
 import { markdownPathFor, pagePathFor } from '../src/lib/negotiation';
-import { site as identity } from '../src/site.config';
+import { gone, moved, site as identity } from '../src/site.config';
 
 const DROP = new Set([
   'script', 'style', 'noscript', 'template', 'svg', 'canvas', 'iframe', 'video', 'audio',
@@ -242,6 +243,10 @@ export default function machineFiles(): AstroIntegration {
         await writeFile(path.join(root, 'sitemap.xml'), sitemap(listed, origin));
         await writeFile(path.join(root, 'llms.txt'), llms(listed, origin));
         await writeFile(path.join(root, 'llms-full.txt'), listed.map(page => page.markdown).join('\n\n'));
+        const redirects = path.join(root, '_redirects');
+        const own = await readFile(redirects, 'utf8').catch(() => '');
+        const rules = redirectsFile(moved, gone, own);
+        if (rules) await writeFile(redirects, rules);
         logger.info(`${pages.length} Markdown twins, sitemap.xml, llms.txt and llms-full.txt written`);
       },
     },
