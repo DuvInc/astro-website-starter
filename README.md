@@ -89,8 +89,9 @@ Free for a small site. You need a Cloudflare account.
 
 `npm run build` writes plain files in `dist/`. Netlify, Vercel, GitHub Pages or
 your own server can serve them. You lose only what the Worker adds: Markdown on
-the page address itself, the redirects of `src/site.config.ts`, and previews kept
-out of search engines.
+the page address itself, the "gone for good" answer of `gone`, and previews kept
+out of search engines. Pages in `moved` still redirect on a host that reads
+`_redirects` (Atelier201, Netlify, Cloudflare): the build writes that file.
 
 ## Launch checklist
 

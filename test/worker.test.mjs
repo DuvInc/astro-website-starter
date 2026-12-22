@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { isPublicHost } from '../src/lib/indexing.ts';
-import { lifecycleFor } from '../src/lib/lifecycle.ts';
+import { lifecycleFor, redirectsFile } from '../src/lib/lifecycle.ts';
 import { prefersMarkdown } from '../src/lib/negotiation.ts';
 import { site } from '../src/site.config.ts';
 import worker from '../worker/index.ts';
@@ -56,6 +56,12 @@ test('a trailing slash redirects for good, and never off the site', async () => 
   assert.equal(response.status, 301);
   assert.equal(response.headers.get('location'), `${origin}/about?a=1`);
   assert.equal(new URL((await get('//evil.example/')).headers.get('location')).origin, origin);
+});
+
+test('a moved page redirects without the Worker too, your own rules first, a removed one never', () => {
+  assert.equal(redirectsFile({ '/old': '/new', '/start': '/', '/removed': '/new' }, ['/removed']), '/old /new 301\n/old.md /new.md 301\n/start / 301\n/start.md /index.md 301\n');
+  assert.equal(redirectsFile({ '/old': '/new' }, [], '/shop/* /services 302\n\n'), '/shop/* /services 302\n/old /new 301\n/old.md /new.md 301\n');
+  assert.equal(redirectsFile({}, []), '');
 });
 
 test('a moved page and its twin redirect, a removed one says so', () => {

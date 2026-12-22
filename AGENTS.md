@@ -28,7 +28,7 @@ follow [skills/build-my-site](./skills/build-my-site/SKILL.md).
 | `src/assets/` | Pictures. Astro resizes and compresses them |
 | `public/` | Files served as they are: `favicon.svg`, `share.png` |
 | `integrations/machine-files.ts` | Writes the Markdown twins, the sitemap and `llms.txt` after the build. In `npm run dev`, `/about.md` is made on request; `sitemap.xml` and `llms.txt` exist only after a build |
-| `worker/index.ts` | Optional, Cloudflare only: headers and redirects |
+| `worker/index.ts` | Optional, Cloudflare only: headers and removed pages |
 
 ## Rules
 
@@ -50,7 +50,8 @@ follow [skills/build-my-site](./skills/build-my-site/SKILL.md).
 7. **The site stays static.** No adapter, no `prerender = false`. A contact form
    needs a service that receives it: ask which one before you add it.
 8. **Renamed or removed a page?** Add it to `moved` or `gone` in
-   `src/site.config.ts`, and update the links to it.
+   `src/site.config.ts`, and update the links to it. The build writes `moved` to
+   `dist/_redirects` too, so it works on Atelier201 without the Worker.
 9. **No new dependency** without saying why the site needs it.
 
 ## Recipes

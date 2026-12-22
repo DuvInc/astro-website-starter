@@ -6,6 +6,8 @@
  * nobody tests.
  */
 
+import { markdownPathFor } from './negotiation.ts';
+
 export type Lifecycle =
   | { status: 410 }
   | { status: 301; location: string };
@@ -31,8 +33,20 @@ export function lifecycleFor(
   if (new Set(gone).has(key)) return { status: 410 };
   const target = Object.hasOwn(moved, key) ? moved[key] : undefined;
   if (target) {
-    const asTwin = pathname.endsWith('.md');
-    return { status: 301, location: asTwin ? (target === '/' ? '/index.md' : `${target}.md`) : target };
+    return { status: 301, location: pathname.endsWith('.md') ? markdownPathFor(target) : target };
   }
   return null;
+}
+
+/**
+ * `moved` as a `_redirects` file, which Atelier201, Netlify and Cloudflare read: a moved page keeps
+ * its old links on a host that runs no Worker. `own` is a `_redirects` you wrote yourself: its rules
+ * come first, so they win.
+ */
+export function redirectsFile(moved: Record<string, string>, gone: Iterable<string>, own = ''): string {
+  const withdrawn = new Set(gone);
+  const rules = Object.entries(moved)
+    .filter(([from]) => !withdrawn.has(from))
+    .flatMap(([from, to]) => [`${from} ${to} 301`, `${markdownPathFor(from)} ${markdownPathFor(to)} 301`]);
+  return [own.trimEnd(), ...rules].filter(Boolean).map(line => `${line}\n`).join('');
 }
